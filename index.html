@@ -337,8 +337,8 @@ function vibrate(p){ try{ if (navigator.vibrate) navigator.vibrate(p); }catch(e)
 const $ = id => document.getElementById(id);
 const tube = $("tube"), tip = $("tip"), bar = $("bar"), barFill = $("barFill"),
       startBtn = $("startBtn"), fbBtn = $("fallbackBtn"), fly = $("fly"), overlay = $("overlay");
-const NEED_MS = 1800;              // 累计摇动 1.8 秒触发抽签
-const SHAKE_THRESHOLD = 16;        // 加速度变化阈值，越小越灵敏
+const NEED_MS = 1500;              // 累计摇动 1.5 秒触发抽签
+const SHAKE_THRESHOLD = 6;         // 加速度变化阈值，越小越灵敏
 let state = "idle";                // idle | listening | drawing | result
 let progress = 0, lastShakeTs = 0, lastEvtTs = 0, lastAcc = null, gotMotion = false, lastClackTs = 0;
 let simulating = false;
@@ -364,7 +364,7 @@ function onMotion(e){
   gotMotion = true;
   if (lastAcc){
     const d = Math.abs(a.x - lastAcc.x) + Math.abs(a.y - lastAcc.y) + Math.abs(a.z - lastAcc.z);
-    if (d > SHAKE_THRESHOLD) onShake(Math.min(1, d / 50));
+    if (d > SHAKE_THRESHOLD) onShake(Math.min(1, d / 30));
   }
   lastAcc = { x: a.x, y: a.y, z: a.z };
 }
@@ -384,7 +384,7 @@ function loop(){                   // 每帧：刷新进度条，停止摇动后
   const now = performance.now();
   if (state === "listening"){
     if (!simulating){
-      if (now - lastShakeTs > 250){
+      if (now - lastShakeTs > 400){
         setShaking(false, 0);
         if (progress > 0) progress = Math.max(0, progress - 16 * 0.6);
         lastEvtTs = 0;
