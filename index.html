@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#7a0f0f">
+<title>2027 打工人运势签</title>
+<style>
+  :root{
+    --red:#8e1411; --red-d:#5a0a0a; --gold:#f5c542; --gold-l:#ffe8a3; --paper:#fff8e7; --ink:#3a1a10;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    color:var(--gold-l);
+    background:radial-gradient(ellipse at 50% 20%,#b3261e 0%,#7a0f0f 55%,#3d0606 100%);
+    -webkit-user-select:none;user-select:none;touch-action:manipulation;
+  }
+  .page{height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+    padding:calc(env(safe-area-inset-top) + 28px) 20px calc(env(safe-area-inset-bottom) + 28px)}
+  .head{text-align:center}
+  .head h1{margin:0;font-size:26px;letter-spacing:6px;color:var(--gold);text-shadow:0 2px 0 #4a0808}
+  .head p{margin:6px 0 0;font-size:13px;opacity:.85;letter-spacing:2px}
+  .stage{position:relative;width:min(64vw,260px);aspect-ratio:220/300;flex:none}
+  .tube{width:100%;height:100%;transform-origin:50% 94%}
+  .tube svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 14px 18px rgba(0,0,0,.45))}
+  .tube.shaking{animation:shake .16s infinite}
+  @keyframes shake{
+    0%{transform:rotate(calc(var(--amp,10deg) * -1)) translateX(-3px)}
+    50%{transform:rotate(var(--amp,10deg)) translateX(3px)}
+    100%{transform:rotate(calc(var(--amp,10deg) * -1)) translateX(-3px)}
+  }
+  .tube.idle{animation:breathe 3s ease-in-out infinite}
+  @keyframes breathe{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
+  #sticks rect.s{transform-box:fill-box;transform-origin:50% 100%}
+  .tube.shaking #sticks rect.s{animation:jig .12s infinite alternate}
+  @keyframes jig{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-8px) rotate(2deg)}}
+  .fly{position:absolute;left:50%;top:-12%;width:8%;height:42%;border-radius:4px;
+    background:linear-gradient(90deg,#e4b866,#f6dc9c 45%,#d9a850);box-shadow:0 2px 6px rgba(0,0,0,.4);
+    display:none;transform:translate(-50%,0)}
+  .fly::before{content:"";position:absolute;top:0;left:0;right:0;height:14%;background:#c0221a;border-radius:4px 4px 0 0}
+  .fly.go{display:block;animation:fly 1s cubic-bezier(.2,.7,.3,1) forwards}
+  @keyframes fly{0%{transform:translate(-50%,10%) rotate(0)}70%{transform:translate(-50%,-70%) rotate(-6deg)}100%{transform:translate(-50%,-95%) rotate(4deg)}}
+  .bottom{width:100%;max-width:340px;text-align:center;min-height:120px}
+  .tip{font-size:15px;letter-spacing:1px;min-height:22px;margin-bottom:12px}
+  .bar{height:6px;background:rgba(255,255,255,.18);border-radius:3px;overflow:hidden;margin:0 auto 16px;width:70%;opacity:0;transition:opacity .3s}
+  .bar.on{opacity:1}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#fff1bd)}
+  button{font:inherit;cursor:pointer;border:0}
+  .btn{display:block;width:100%;padding:14px 0;border-radius:28px;font-size:18px;font-weight:700;letter-spacing:4px;
+    color:var(--red-d);background:linear-gradient(180deg,#ffe08a,#f2b933);box-shadow:0 4px 0 #a97a14,0 8px 16px rgba(0,0,0,.35)}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a97a14}
+  .link{margin-top:14px;background:none;color:var(--gold-l);opacity:.8;font-size:13px;text-decoration:underline;letter-spacing:1px}
+  .hidden{display:none!important}
+
+  /* 结果 */
+  .overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;
+    background:rgba(30,3,3,.78);opacity:0;pointer-events:none;transition:opacity .4s;z-index:10}
+  .overlay.show{opacity:1;pointer-events:auto}
+  .card{width:100%;max-width:340px;max-height:100%;overflow:auto;background:var(--paper);color:var(--ink);border-radius:14px;
+    border:3px solid var(--gold);box-shadow:0 0 0 4px var(--red),0 18px 40px rgba(0,0,0,.6);padding:22px 20px 18px;
+    transform:perspective(800px) rotateY(90deg) scale(.8);transition:transform .6s cubic-bezier(.2,.8,.3,1.2);text-align:center}
+  .overlay.show .card{transform:perspective(800px) rotateY(0) scale(1)}
+  .no{font-size:13px;letter-spacing:3px;color:#8a6a4a}
+  .lv{display:inline-block;margin:8px 0 14px;padding:6px 22px;font-size:30px;font-weight:800;letter-spacing:8px;
+    border-radius:8px;color:#fff;background:#b3261e;border:2px solid #6e0f0a}
+  .lv.l0{background:linear-gradient(135deg,#d4a017,#f7d56b 50%,#b8860b);color:#5a0a0a;border-color:#8a6508}
+  .lv.l1{background:#c0392b}
+  .lv.l2{background:#d9822b;border-color:#9a5a15}
+  .lv.l3{background:#6b8e4e;border-color:#46612f}
+  .lv.l4{background:#7d8791;border-color:#58616a}
+  .text{font-size:18px;line-height:1.7;font-weight:600;margin:0 0 16px;text-align:left;padding:0 4px}
+  .rows{border-top:1px dashed #cdb48a;padding-top:12px;text-align:left;font-size:15px}
+  .row{display:flex;align-items:center;gap:8px;padding:5px 0}
+  .row b{flex:none;width:72px;color:#8a6a4a;font-weight:600}
+  .sw{display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.25);vertical-align:-3px}
+  .yi b+span{color:#2f7a3f}.ji b+span{color:#b3261e}
+  .foot{margin-top:12px;font-size:12px;color:#a58b66;letter-spacing:1px}
+  .again{margin-top:14px}
+  .save{margin-top:8px;font-size:12px;color:#a58b66}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="head">
+    <h1>2027 运势签</h1>
+    <p>丁未年 · 打工人专属</p>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="tube idle" id="tube">
+      <svg viewBox="0 0 220 300" aria-hidden="true">
+        <defs>
+          <linearGradient id="gBody" x1="0" x2="1">
+            <stop offset="0" stop-color="#7d0f0b"/><stop offset=".35" stop-color="#c0261b"/>
+            <stop offset=".7" stop-color="#a51b13"/><stop offset="1" stop-color="#6a0b08"/>
+          </linearGradient>
+          <linearGradient id="gGold" x1="0" x2="1">
+            <stop offset="0" stop-color="#b8860b"/><stop offset=".5" stop-color="#ffe08a"/><stop offset="1" stop-color="#b8860b"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="110" cy="90" rx="50" ry="11" fill="#2e0505"/>
+        <g id="sticks"></g>
+        <path d="M60 90 Q110 108 160 90 L153 268 Q110 288 67 268 Z" fill="url(#gBody)"/>
+        <path d="M60 90 Q110 108 160 90" fill="none" stroke="url(#gGold)" stroke-width="5"/>
+        <path d="M63 125 Q110 143 157 125" fill="none" stroke="url(#gGold)" stroke-width="4"/>
+        <path d="M66 248 Q110 266 154 248" fill="none" stroke="url(#gGold)" stroke-width="4"/>
+        <circle cx="110" cy="188" r="30" fill="#f5c542" stroke="#8a6508" stroke-width="2"/>
+        <text x="110" y="200" text-anchor="middle" font-size="34" font-weight="800" fill="#7a0f0f" font-family="serif">签</text>
+      </svg>
+    </div>
+    <div class="fly" id="fly"></div>
+  </div>
+
+  <div class="bottom">
+    <div class="tip" id="tip">诚心静气，摇一摇，看看明年的你</div>
+    <div class="bar" id="bar"><i id="barFill"></i></div>
+    <button class="btn" id="startBtn">开始摇签</button>
+    <button class="link hidden" id="fallbackBtn">摇不动？点这里摇签</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card" id="card">
+    <div class="no" id="rNo"></div>
+    <div class="lv" id="rLv"></div>
+    <p class="text" id="rText"></p>
+    <div class="rows">
+      <div class="row"><b>幸运色</b><span><i class="sw" id="rSw"></i> <span id="rColor"></span></span></div>
+      <div class="row"><b>幸运数字</b><span id="rNum"></span></div>
+      <div class="row yi"><b>宜</b><span id="rYi"></span></div>
+      <div class="row ji"><b>忌</b><span id="rJi"></span></div>
+    </div>
+    <div class="foot">2027 丁未年 · 打工人运势</div>
+    <button class="btn again" id="againBtn">再摇一次</button>
+    <div class="save">截图即可保存或分享</div>
+  </div>
+</div>
+
+<script>
+/* ============ 文案数据 ============ */
+const LEVELS = [
+  { name:"上上签", weight:10, items:[
+    "Marketing 提的需求一次说清，口径一次对齐，你一次出数。",
+    "你做的分析被放进档期复盘的第一页，还被点名表扬。",
+    "年终奖到账那天，你会重新爱上这份工作。",
+    "今年有人主动给你加薪，你只需要说“好的，谢谢”。",
+    "你复盘出的结论被直接用到下一档活动里，效果比预期还好，Marketing 请你喝了奶茶。",
+    "你的名字会出现在一封表扬邮件里，而且抄送了所有人。"
+  ]},
+  { name:"上签", weight:25, items:[
+    "数据需求排期合理，一周里总有两天不被催数。",
+    "卡了你很久的那个口径问题，今年终于有人拍板。",
+    "你做的看板被 Marketing 同事夸“好用”，临时取数的需求少了一半。",
+    "准点下班的天数，比去年多出一大截。",
+    "取数表字段齐全，再也没有人问“这个数是怎么算的”。",
+    "领导在大会上提到了你的分析，你嘴上没说，心里偷着乐。",
+    "你会收到一份出乎意料的奖金或福利。",
+    "难缠的需求方变得讲理，“今天下班前要”变成“下周一给我就行”。",
+    "你学的新技能，今年刚好派上用场。",
+    "摸鱼被发现的概率降低，数据被引用的概率升高。",
+    "午饭运极佳，外卖不会送错，还有人请你尝新品。",
+    "SQL 一次跑通，不超时，不爆内存。",
+    "你会遇到一位愿意带你的前辈，少走很多弯路。",
+    "你做的预测和实际只差一点点，Marketing 当场服气。",
+    "年中有一次不错的休假，回来也没有积压的需求。"
+  ]},
+  { name:"中吉", weight:35, items:[
+    "工资不算暴涨，但钱包比去年厚一点，够换一把好椅子。",
+    "加班会有，但这次是为自己感兴趣的分析。",
+    "工作节奏平稳，偶有小忙，总体可控。",
+    "今年适合稳扎稳打，别人卷你也不慌。",
+    "同事关系和睦，茶水间的八卦与你无关。",
+    "有一次小涨小升的机会，主动开口就能拿到。",
+    "大档期有惊无险，首日数据略紧张，复盘时一切顺利。",
+    "你会爱上一个新的下班后爱好，生活不只有数据。",
+    "年初定的计划完成七成，已经比大多数人强。",
+    "绩效中规中矩，但学到的东西比绩效更值钱。",
+    "周报越写越顺，领导越看越满意。",
+    "你会换一台跑得更快的电脑。",
+    "通勤路上会多出几次不堵车的好运。",
+    "老同事离职，你反而得到一个新机会。",
+    "社交电量充足，团建不再是负担。",
+    "遇到数据异常时，总有人恰好知道是哪张表出了问题。",
+    "睡眠质量回升，周一早上也能顺利起床。",
+    "存款数字缓慢但坚定地上涨。",
+    "今年做的判断，事后看大半都是对的。",
+    "你的耐心会被奖励，等了很久的数据终于更新了。",
+    "PPT 页数再多，也能按时交付，靠的是你自己的节奏。"
+  ]},
+  { name:"小吉", weight:20, items:[
+    "需求会改三遍，最后改回第一版，淡定就赢了。",
+    "周一依然难熬，周五依然治愈，这是不变的真理。",
+    "会议偏多，但总有一场你可以静音吃零食。",
+    "一次口径误会，澄清后反而拉近了你和 Marketing 的关系。",
+    "今年的关键词是“稳”，稳住就是胜利。",
+    "咖啡续命依然有效，但记得多喝水。",
+    "偶尔要背个数据延迟的小锅，但有人记得你的好。",
+    "“再多拆一个维度看看”会出现很多次，建议提前备好底表。",
+    "加班时点的夜宵，比工作本身更让人满足。",
+    "效率有起伏，状态好的日子要抓紧干大事。",
+    "被催数的次数不少，但每次都赶得上。",
+    "小有压力，但假期的盼头一直都在。"
+  ]},
+  { name:"末吉", weight:10, items:[
+    "今年适合低调，把数算对，把锅留在原地。",
+    "偶有小波折，但“已读不回”的人会自己回来找你。",
+    "年初略慢，年中提速，年底逆袭，你是慢热型选手。",
+    "遇到不合理的要求，先深呼吸，第二天再回复会更好。",
+    "今年节奏偏慢，别急着证明自己，先把手头的事做扎实。",
+    "有点累也别硬撑，休息是为了更好地出发。"
+  ]}
+];
+const COLORS = [
+  ["咖啡棕","#6F4E37"],["生菜绿","#6BAF4B"],["樱花粉","#F4A6B8"],["天空蓝","#2F6FDB"],
+  ["薯条黄","#FFC72C"],["周一灰","#8A8F98"],["年终金","#D4A017"],["奶昔白","#F5F5F0"],
+  ["朱砂红","#DA291C"],["薄荷青","#4FB6B2"],["薰衣草紫","#7E5BC7"],["焦糖色","#C97B3D"]
+];
+const YI = ["早下班","涨薪沟通","整理桌面","备份文件","喝热水","请年假","复盘总结","学新技能","拒绝无效会议","午休小睡",
+  "约同事吃饭","更新简历","走路通勤","先对口径再取数","戴降噪耳机","交叉验数","夸夸同事","存一笔小钱","早睡","周末出门走走"];
+const JI = ["周五下午接急单","群里秒回","临下班接新需求","空腹喝咖啡","口头答应不留记录","下班前开大会","熬夜赶数","抢功劳",
+  "情绪上头回邮件","周日晚上看工作消息","手滑覆盖底表","在群里吐槽需求方","点太辣的外卖","无限期拖延","忘记保存",
+  "周一起床前刷手机","替人背锅","一次接太多需求","口径不明就开跑","冲动辞职"];
+
+/* 给每条签文编号（按列表顺序 1..60） */
+let _n = 0;
+LEVELS.forEach(l => l.items = l.items.map(t => ({ no: ++_n, text: t })));
+const TOTAL = _n;
+
+/* ============ 随机：crypto + 拒绝采样，无取模偏差 ============ */
+function randInt(n){
+  if (n <= 1) return 0;
+  const c = window.crypto || window.msCrypto;
+  if (!c || !c.getRandomValues) return Math.floor(Math.random() * n);
+  const buf = new Uint32Array(1);
+  const lim = Math.floor(0x100000000 / n) * n;
+  do { c.getRandomValues(buf); } while (buf[0] >= lim);
+  return buf[0] % n;
+}
+function pickN(arr, k){            // 不重复抽 k 个（部分洗牌）
+  const a = arr.slice(), out = [];
+  for (let i = 0; i < k; i++){
+    const j = i + randInt(a.length - i);
+    [a[i], a[j]] = [a[j], a[i]];
+    out.push(a[i]);
+  }
+  return out;
+}
+function draw(){
+  const r = randInt(100);          // 0..99，按权重落区间
+  let acc = 0, li = LEVELS.length - 1;
+  for (let i = 0; i < LEVELS.length; i++){ acc += LEVELS[i].weight; if (r < acc){ li = i; break; } }
+  const lv = LEVELS[li];
+  let item, last = +(sessionStorage.getItem("lastNo") || 0), guard = 0;
+  do { item = lv.items[randInt(lv.items.length)]; } while (item.no === last && ++guard < 20);
+  try { sessionStorage.setItem("lastNo", item.no); } catch(e){}
+  return {
+    li, level: lv.name, no: item.no, text: item.text,
+    color: COLORS[randInt(COLORS.length)],
+    num: randInt(99) + 1,
+    yi: pickN(YI, 2), ji: pickN(JI, 2)
+  };
+}
+
+/* ============ 签筒里的竹签 ============ */
+(function buildSticks(){
+  const g = document.getElementById("sticks");
+  const xs = [70,81,92,103,114,125,136,147];
+  xs.forEach((x, i) => {
+    const h = 150 + (i % 3) * 10, top = 14 + ((i * 7) % 5) * 4;
+    const r = document.createElementNS("http://www.w3.org/2000/svg","rect");
+    r.setAttribute("class","s");
+    r.setAttribute("x", x); r.setAttribute("y", top); r.setAttribute("width", 9);
+    r.setAttribute("height", h); r.setAttribute("rx", 2);
+    r.setAttribute("fill", i % 2 ? "#e9c680" : "#f3d894");
+    r.style.animationDelay = (i * 0.02) + "s";
+    g.appendChild(r);
+    const t = document.createElementNS("http://www.w3.org/2000/svg","rect");
+    t.setAttribute("x", x); t.setAttribute("y", top); t.setAttribute("width", 9);
+    t.setAttribute("height", 14); t.setAttribute("rx", 2); t.setAttribute("fill", "#c0221a");
+    g.appendChild(t);
+  });
+})();
+
+/* ============ 声音（Web Audio 合成，无需音频文件） ============ */
+let ac = null, noiseBuf = null;
+function initAudio(){
+  try{
+    if (!ac){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      ac = new AC();
+      const len = ac.sampleRate * 0.25;
+      noiseBuf = ac.createBuffer(1, len, ac.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (ac.state === "suspended") ac.resume();
+  }catch(e){}
+}
+function clack(strength){          // 竹签碰撞声：几下短促的噪声 + 木质“嗒”
+  if (!ac) return;
+  const n = 3 + Math.floor(Math.random() * 3);
+  for (let i = 0; i < n; i++){
+    const t = ac.currentTime + i * 0.028 + Math.random() * 0.02;
+    const vol = (0.25 + 0.5 * strength) * (0.5 + Math.random() * 0.5);
+    const src = ac.createBufferSource(); src.buffer = noiseBuf;
+    const bp = ac.createBiquadFilter(); bp.type = "bandpass";
+    bp.frequency.value = 1500 + Math.random() * 3000; bp.Q.value = 5;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+    src.connect(bp); bp.connect(g); g.connect(ac.destination);
+    src.start(t, Math.random() * 0.15, 0.09);
+    const o = ac.createOscillator(); o.type = "triangle";
+    o.frequency.setValueAtTime(600 + Math.random() * 900, t);
+    const og = ac.createGain();
+    og.gain.setValueAtTime(vol * 0.35, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+    o.connect(og); og.connect(ac.destination); o.start(t); o.stop(t + 0.06);
+  }
+}
+function chime(){                  // 签落出：清脆的钟声
+  if (!ac) return;
+  const t0 = ac.currentTime + 0.05;
+  [[523.25,0],[783.99,0.09],[1046.5,0.18]].forEach(([f, dt]) => {
+    const o = ac.createOscillator(); o.type = "sine"; o.frequency.value = f;
+    const g = ac.createGain(), t = t0 + dt;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.35, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 1.3);
+  });
+}
+function vibrate(p){ try{ if (navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+
+/* ============ 状态与摇动检测 ============ */
+const $ = id => document.getElementById(id);
+const tube = $("tube"), tip = $("tip"), bar = $("bar"), barFill = $("barFill"),
+      startBtn = $("startBtn"), fbBtn = $("fallbackBtn"), fly = $("fly"), overlay = $("overlay");
+const NEED_MS = 1800;              // 累计摇动 1.8 秒触发抽签
+const SHAKE_THRESHOLD = 16;        // 加速度变化阈值，越小越灵敏
+let state = "idle";                // idle | listening | drawing | result
+let progress = 0, lastShakeTs = 0, lastEvtTs = 0, lastAcc = null, gotMotion = false, lastClackTs = 0;
+let simulating = false;
+
+function setShaking(on, amp){
+  tube.classList.toggle("idle", !on && state !== "drawing" && state !== "result");
+  tube.classList.toggle("shaking", on);
+  if (on) tube.style.setProperty("--amp", (6 + 12 * amp).toFixed(1) + "deg");
+}
+function onShake(strength){        // 每次检测到摇动调用，strength 0..1
+  if (state !== "listening") return;
+  const now = performance.now();
+  const dt = lastEvtTs ? Math.min(now - lastEvtTs, 100) : 16;
+  lastEvtTs = now; lastShakeTs = now;
+  progress += dt;
+  setShaking(true, strength);
+  if (now - lastClackTs > 90){ lastClackTs = now; clack(strength); vibrate(15); }
+  if (progress >= NEED_MS) finish();
+}
+function onMotion(e){
+  const a = e.accelerationIncludingGravity || e.acceleration;
+  if (!a || a.x == null) return;
+  gotMotion = true;
+  if (lastAcc){
+    const d = Math.abs(a.x - lastAcc.x) + Math.abs(a.y - lastAcc.y) + Math.abs(a.z - lastAcc.z);
+    if (d > SHAKE_THRESHOLD) onShake(Math.min(1, d / 50));
+  }
+  lastAcc = { x: a.x, y: a.y, z: a.z };
+}
+let motionBound = false;
+async function enableMotion(){
+  if (typeof DeviceMotionEvent === "undefined") return false;
+  try{
+    if (typeof DeviceMotionEvent.requestPermission === "function"){      // iOS 13+
+      const res = await DeviceMotionEvent.requestPermission();
+      if (res !== "granted") return false;
+    }
+  }catch(e){ return false; }
+  if (!motionBound){ window.addEventListener("devicemotion", onMotion); motionBound = true; }
+  return true;
+}
+function loop(){                   // 每帧：刷新进度条，停止摇动后衰减
+  const now = performance.now();
+  if (state === "listening"){
+    if (!simulating){
+      if (now - lastShakeTs > 250){
+        setShaking(false, 0);
+        if (progress > 0) progress = Math.max(0, progress - 16 * 0.6);
+        lastEvtTs = 0;
+      }
+    }
+    barFill.style.width = Math.min(100, progress / NEED_MS * 100) + "%";
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+async function start(){
+  initAudio();                     // 必须在用户点击里解锁音频
+  clack(0.3);
+  state = "listening"; progress = 0; lastAcc = null; gotMotion = false;
+  startBtn.classList.add("hidden");
+  bar.classList.add("on"); barFill.style.width = "0";
+  fbBtn.classList.remove("hidden");
+  tip.textContent = "拿起手机，用力摇一摇……";
+  const ok = await enableMotion();
+  if (!ok) tip.textContent = "未获得传感器权限，请点下方按钮摇签";
+  else setTimeout(() => {
+    if (state === "listening" && !gotMotion && !simulating)
+      tip.textContent = "没感应到摇动，可以点下方按钮摇签";
+  }, 2000);
+}
+function simulate(){               // 兜底：按钮摇签（桌面端 / 无传感器）
+  initAudio();
+  if (state !== "listening" || simulating) return;
+  simulating = true; tip.textContent = "摇啊摇……";
+  fbBtn.classList.add("hidden");
+  const t0 = performance.now();
+  const tick = () => {
+    if (state !== "listening") return;
+    const el = performance.now() - t0;
+    progress = Math.max(progress, el);
+    const s = 0.5 + 0.5 * Math.abs(Math.sin(el / 120));
+    lastEvtTs = 0; 
+    setShaking(true, s);
+    const now = performance.now();
+    if (now - lastClackTs > 90){ lastClackTs = now; clack(s); vibrate(15); }
+    if (el >= NEED_MS) finish(); else setTimeout(tick, 40);
+  };
+  tick();
+}
+function finish(){
+  if (state !== "listening") return;
+  state = "drawing"; simulating = false;
+  setShaking(false, 0); tube.classList.remove("idle");
+  barFill.style.width = "100%";
+  tip.textContent = "签出来了……";
+  const r = draw();
+  fly.classList.remove("go"); void fly.offsetWidth; fly.classList.add("go");
+  chime(); vibrate([60, 40, 120]);
+  setTimeout(() => show(r), 1100);
+}
+function show(r){
+  $("rNo").textContent = "第 " + String(r.no).padStart(2, "0") + " 签";
+  const lv = $("rLv"); lv.textContent = r.level; lv.className = "lv l" + r.li;
+  $("rText").textContent = r.text;
+  $("rSw").style.background = r.color[1];
+  $("rColor").textContent = r.color[0];
+  $("rNum").textContent = r.num;
+  $("rYi").textContent = r.yi.join("　");
+  $("rJi").textContent = r.ji.join("　");
+  state = "result";
+  overlay.classList.add("show");
+}
+function again(){
+  overlay.classList.remove("show");
+  fly.classList.remove("go");
+  state = "idle"; progress = 0;
+  tube.classList.add("idle");
+  bar.classList.remove("on"); barFill.style.width = "0";
+  fbBtn.classList.add("hidden");
+  startBtn.classList.remove("hidden");
+  tip.textContent = "诚心静气，再摇一次";
+  startBtn.onclick();
+}
+startBtn.onclick = start;
+fbBtn.onclick = simulate;
+$("againBtn").onclick = again;
+</script>
+</body>
+</html>
