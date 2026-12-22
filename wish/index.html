@@ -50,7 +50,12 @@
   .lock input{width:100%;padding:13px 14px;border-radius:12px;border:2px solid var(--gold);background:rgba(255,255,255,.95);
     color:var(--ink);font-size:20px;text-align:center;letter-spacing:6px;margin-bottom:14px;-webkit-user-select:text;user-select:text}
   .err{color:#ffb3a8;font-size:14px;min-height:20px;margin-bottom:8px}
-  .lockwrap{flex:1;display:flex;align-items:center;justify-content:center;width:100%}
+  .lockwrap{flex:1;display:flex;align-items:center;justify-content:center;width:100%;overflow:auto;padding:14px 0}
+  .names{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+  .names button{padding:12px 6px;border-radius:12px;font-size:16px;font-weight:700;color:var(--red-d);
+    background:var(--paper);border:2px solid var(--gold);box-shadow:0 3px 0 #a97a14}
+  .names button:active{transform:translateY(2px);box-shadow:0 1px 0 #a97a14}
+  .me{font-size:22px;font-weight:800;color:var(--gold);margin:0 0 6px;letter-spacing:2px}
   .overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;
     background:rgba(30,3,3,.78);opacity:0;pointer-events:none;transition:opacity .4s;z-index:10}
   .overlay.show{opacity:1;pointer-events:auto}
@@ -75,10 +80,18 @@
 
   <div class="lockwrap" id="lockWrap">
     <div class="lock">
-      <p id="lockMsg">请输入现场公布的口令</p>
-      <input id="pass" type="text" inputmode="text" autocomplete="off" autocapitalize="off" placeholder="口令">
-      <div class="err" id="err"></div>
-      <button class="btn" id="openBtn">打开</button>
+      <div id="pick" class="hidden">
+        <p>点一下你的名字</p>
+        <div class="names" id="names"></div>
+      </div>
+      <div id="passBox">
+        <div class="me hidden" id="me"></div>
+        <p id="lockMsg">请输入现场公布的口令</p>
+        <input id="pass" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" placeholder="口令">
+        <div class="err" id="err"></div>
+        <button class="btn" id="openBtn">打开</button>
+        <button class="link hidden" id="reBtn">不是我，重新选名字</button>
+      </div>
     </div>
   </div>
 
@@ -122,7 +135,8 @@
 
 <script>
 const $ = id => document.getElementById(id);
-const token = decodeURIComponent((location.hash || "").replace(/^#/, "")).trim();
+let token = decodeURIComponent((location.hash || "").replace(/^#/, "")).trim();
+const LINK_MODE = !!token;          // 有专属链接时按链接；否则扫公共码，从名单里选自己
 let data = null;
 
 /* ============ 解密：PBKDF2(SHA-256) + AES-GCM ============ */
@@ -144,15 +158,41 @@ async function decrypt(pass){
   return JSON.parse(new TextDecoder().decode(pt));
 }
 
-if (!token){
-  $("lockMsg").textContent = "这个链接不完整，请向组织者重新获取你的专属链接。";
-  $("pass").classList.add("hidden"); $("openBtn").classList.add("hidden");
-} else if (!(window.crypto && crypto.subtle)){
+/* ============ 公共码：从名单里选自己 ============ */
+const PICK_KEY = "wish2027-me";
+let roster = null;
+function pickName(n){
+  token = roster.items[n]; try{ localStorage.setItem(PICK_KEY, n); }catch(e){}
+  $("pick").classList.add("hidden"); $("passBox").classList.remove("hidden");
+  $("me").textContent = n; $("me").classList.remove("hidden"); $("reBtn").classList.remove("hidden");
+  $("err").textContent = ""; $("pass").value = "";
+}
+function showPick(){
+  $("passBox").classList.add("hidden"); $("pick").classList.remove("hidden");
+}
+$("reBtn").onclick = () => { try{ localStorage.removeItem(PICK_KEY); }catch(e){} showPick(); };
+if (!LINK_MODE){
+  $("passBox").classList.add("hidden");
+  $("lockMsg").textContent = "请输入现场公布的口令";
+  fetch("data.json?t=" + Date.now(), { cache: "no-store" }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
+    roster = d;
+    const box = $("names");
+    d.names.forEach(n => { const b = document.createElement("button"); b.textContent = n; b.onclick = () => pickName(n); box.appendChild(b); });
+    let saved = null; try{ saved = localStorage.getItem(PICK_KEY); }catch(e){}
+    if (saved && d.items[saved]) pickName(saved); else showPick();
+  }).catch(() => {
+    $("passBox").classList.remove("hidden");
+    $("lockMsg").textContent = "名单还没准备好，请稍后刷新再试。";
+    $("pass").classList.add("hidden"); $("openBtn").classList.add("hidden");
+  });
+}
+if (!(window.crypto && crypto.subtle)){
   $("lockMsg").textContent = "当前浏览器不支持解密，请用系统自带浏览器或微信打开。";
   $("pass").classList.add("hidden"); $("openBtn").classList.add("hidden");
 }
 
 async function unlock(){
+  if (!token){ showPick(); return; }
   const pass = $("pass").value.trim();
   if (!pass){ $("err").textContent = "请输入口令"; return; }
   $("err").textContent = ""; $("openBtn").disabled = true;
@@ -162,7 +202,7 @@ async function unlock(){
     $("err").textContent = "口令不对，请再试一次"; $("openBtn").disabled = false; return;
   }
   initAudio(); clack(0.3);
-  $("lockWrap").classList.add("hidden");
+  $("lockWrap").classList.add("hidden"); $("reBtn").classList.add("hidden");
   $("stage").classList.remove("hidden"); $("bottom").classList.remove("hidden");
   $("tip").textContent = (data.name || "") + "，拿起手机摇一摇，打开你的祝福";
   state = "idle";
